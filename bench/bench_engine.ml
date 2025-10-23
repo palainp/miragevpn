@@ -2,6 +2,7 @@ let cipher_to_string = function
   | `AES_128_GCM -> "AES-128-GCM"
   | `AES_256_GCM -> "AES-256-GCM"
   | `CHACHA20_POLY1305 -> "CHACHA20-POLY1305"
+  | `AES_128_CBC -> "AES-128-CBC"
   | `AES_256_CBC -> "AES-256-CBC"
 
 let () = Mirage_crypto_rng_unix.use_default ()

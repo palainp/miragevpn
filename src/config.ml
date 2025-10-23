@@ -123,7 +123,7 @@ let ( (cipher13_to_cs13 : string -> Tls.Ciphersuite.ciphersuite13),
     fun c -> List.assoc c rev_map )
 
 type aead_cipher = [ `AES_128_GCM | `AES_256_GCM | `CHACHA20_POLY1305 ]
-type cipher = [ aead_cipher | `AES_256_CBC ]
+type cipher = [ aead_cipher | `AES_128_CBC | `AES_256_CBC ]
 
 let aead_cipher_to_string : aead_cipher -> string = function
   | `AES_128_GCM -> "AES-128-GCM"
@@ -132,6 +132,7 @@ let aead_cipher_to_string : aead_cipher -> string = function
 
 let cipher_to_string : cipher -> string = function
   | #aead_cipher as c -> aead_cipher_to_string c
+  | `AES_128_CBC -> "AES-128-CBC"
   | `AES_256_CBC -> "AES-256-CBC"
 
 let topology_to_string = function
@@ -188,7 +189,7 @@ module Conf_map = struct
     | Auth_user_pass_verify : (string * [ `Via_env | `Via_file ]) k
     | Ca : X509.Certificate.t list k
     | Cipher :
-        [ `AES_256_CBC | `AES_128_GCM | `AES_256_GCM | `CHACHA20_POLY1305 ] k
+        [ `AES_128_CBC | `AES_256_CBC | `AES_128_GCM | `AES_256_GCM | `CHACHA20_POLY1305 ] k
     | Client_to_client : flag k
     | Comp_lzo : flag k
     | Connect_retry : (int * int) k
@@ -310,8 +311,8 @@ module Conf_map = struct
           (fun err -> `Msg ("not a valid config: " ^ err))
           (ensure_mem Cipher "config must specify 'cipher'")
       in
-      if get Cipher t <> `AES_256_CBC then
-        Error (`Msg "only AES-256-CBC supported in static key mode")
+      if get Cipher t <> `AES_256_CBC && get Cipher t <> `AES_128_CBC then
+        Error (`Msg "only AES-{256,128}-CBC supported in static key mode")
       else Ok ()
     else if
       mem Tls_mode t
@@ -1563,6 +1564,7 @@ let aead_cipher ~ctx c =
 let a_cipher =
   string "cipher" *> a_whitespace *> a_single_param >>= fun v ->
   (match String.uppercase_ascii v with
+  | "AES-128-CBC" -> return `AES_128_CBC
   | "AES-256-CBC" -> return `AES_256_CBC
   | c -> aead_cipher ~ctx:"cipher" c)
   >>| fun v -> `Entry (B (Cipher, v))

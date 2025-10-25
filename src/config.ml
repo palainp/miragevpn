@@ -888,7 +888,7 @@ let a_single_param =
       char '\'' *> Angstrom.commit *> escaped '\'' [] <* char '\'';
       char '"' *> Angstrom.commit *> escaped '"' [] <* char '"';
       ( take_while (function
-          | ' ' | '\t' | '\'' | '"' | '\n' -> false
+          | ' ' | '\t' | '\'' | '"' | '\r' | '\n' -> false
           | _ -> true)
       >>= fun v ->
         if

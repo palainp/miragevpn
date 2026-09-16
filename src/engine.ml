@@ -757,6 +757,10 @@ let incoming_control_client config session channel op data =
                                when String.uppercase_ascii cipher
                                     = "AES-256-CBC" ->
                                  Some `AES_256_CBC
+                             | None
+                               when String.uppercase_ascii cipher
+                                    = "AES-128-CBC" ->
+                                 Some `AES_128_CBC
                              | None -> None)
                            (String.split_on_char ':' vals))
                 in

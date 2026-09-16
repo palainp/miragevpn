@@ -105,7 +105,7 @@ let control_crypto config =
   | Error _, Error _, Error _, Error _ -> Ok `Tls
   | Error _, Error _, Error _, Ok (my_key, my_hmac, their_key, their_hmac) ->
       (* in static key mode, only CBC is allowed *)
-      assert (Config.get Cipher config = `AES_256_CBC);
+      assert (Config.get Cipher config = `AES_128_CBC || Config.get Cipher config = `AES_256_CBC);
       let keys =
         let keys =
           State.AES_CBC

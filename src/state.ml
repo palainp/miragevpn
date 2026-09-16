@@ -294,7 +294,7 @@ let data_mtu config session =
     | Some x -> x
   and compress = session.compress in
   match Config.get Cipher config with
-  | `AES_256_CBC ->
+  | `AES_128_CBC | `AES_256_CBC ->
       let static_key_mode = Config.mem Secret config in
       let ts = if static_key_mode then 4 (* timestamp *) else 0 in
       let block_size = Mirage_crypto.AES.CBC.block_size in

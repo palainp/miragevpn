@@ -25,7 +25,7 @@ module Config : sig
     | Auth_user_pass_verify : (string * [ `Via_env | `Via_file ]) k
     | Ca : X509.Certificate.t list k
     | Cipher :
-        [ `AES_256_CBC | `AES_128_GCM | `AES_256_GCM | `CHACHA20_POLY1305 ] k
+        [ `AES_128_CBC | `AES_256_CBC | `AES_128_GCM | `AES_256_GCM | `CHACHA20_POLY1305 ] k
     | Client_to_client : flag k
     | Comp_lzo : flag k
     | Connect_retry : (int * int) k

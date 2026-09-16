@@ -384,6 +384,21 @@ let kdf ~tls_ekm ?peer_id session cipher hmac_algorithm my_key_material
   in
   let keys =
     match cipher with
+    | `AES_128_CBC ->
+        let hmac_len =
+          let module H = (val Digestif.module_of_hash' hmac_algorithm) in
+          H.digest_size
+        in
+        let my_key, my_hmac, their_key, their_hmac =
+          maybe_swap (extract 16 hmac_len)
+        in
+        AES_CBC
+          {
+            my_key = Mirage_crypto.AES.CBC.of_secret my_key;
+            my_hmac;
+            their_key = Mirage_crypto.AES.CBC.of_secret their_key;
+            their_hmac;
+          }
     | `AES_256_CBC ->
         let hmac_len =
           let module H = (val Digestif.module_of_hash' hmac_algorithm) in
